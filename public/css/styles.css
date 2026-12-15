@@ -44,15 +44,20 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', serif; line-height: 1.18; }
 
 /* Hero & Glass surfaces */
 .hero-bg {
-  background: radial-gradient(circle at 85% 15%, rgba(232,115,74,.22) 0%, transparent 45%),
-              radial-gradient(circle at 12% 85%, rgba(212,160,23,.18) 0%, transparent 42%),
-              linear-gradient(140deg, #063F42 0%, #0A6E72 48%, #0E8E93 100%);
-}
-.hero-mesh {
+  background-color: #063F42;
   background-image:
-    radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
-    radial-gradient(ellipse 70% 55% at 25% 30%, rgba(212,160,23,.12) 0%, transparent 65%);
-  background-size: 28px 28px, 100% 100%;
+    radial-gradient(circle at 85% 15%, rgba(232,115,74,.24) 0%, transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(212,160,23,.2) 0%, transparent 42%),
+    linear-gradient(140deg, #063F42 0%, #0A6E72 48%, #0E8E93 100%);
+}
+.hero-bg.hero-mesh {
+  background-color: #063F42;
+  background-image:
+    radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+    radial-gradient(circle at 85% 15%, rgba(232,115,74,.24) 0%, transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(212,160,23,.2) 0%, transparent 42%),
+    linear-gradient(140deg, #063F42 0%, #0A6E72 48%, #0E8E93 100%);
+  background-size: 28px 28px, 100% 100%, 100% 100%, 100% 100%;
 }
 .glass {
   background: rgba(255,255,255,.1);

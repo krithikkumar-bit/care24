@@ -16,8 +16,7 @@ const DEFAULT_SERVICES = [
     qualification: 'B.Sc Nursing / GNM',
     icon: 'fa-user-nurse',
     color: '#0A6E72',
-    image:
-      'https://thumbs.dreamstime.com/b/doctor-physician-nurse-helping-senior-man-neck-exercise-rotating-patients-head-home-concept-elderly-people-health-206387692.jpg',
+    image: '/images/nursing-care.jpg',
     description:
       'Professional nurses for medical care, wound dressing, injections, IV therapy, and continuous health monitoring at home.'
   },
@@ -29,7 +28,7 @@ const DEFAULT_SERVICES = [
     qualification: 'Caregiver Certification',
     icon: 'fa-hands-holding-heart',
     color: '#E8734A',
-    image: 'https://www.portea.com/static/3b1e73010878fbf1890d579b9b3eff55/b728a/banner-img-eldercare.jpg',
+    image: '/images/elderly-attendant.jpg',
     description:
       'Trained attendants for daily living assistance, companionship, mobility support, feeding, and personal hygiene care.'
   },
@@ -41,7 +40,7 @@ const DEFAULT_SERVICES = [
     qualification: 'BPT / MPT',
     icon: 'fa-person-walking',
     color: '#D4A017',
-    image: 'https://sukino.com/wp-content/uploads/2026/02/Physiotherapy-Rehabilitation-1024x683.jpg',
+    image: '/images/physiotherapy.jpg',
     description:
       'Licensed physiotherapists for rehabilitation, pain management, mobility exercises, and post-surgery recovery programs.'
   },
@@ -53,8 +52,7 @@ const DEFAULT_SERVICES = [
     qualification: 'B.Sc Nursing + 2yr Exp',
     icon: 'fa-hospital',
     color: '#059669',
-    image:
-      'https://healthcarentsickcare.com/cdn/shop/articles/Transition_Care_and_Follow-Up_Care_8c5cff9b-61e0-40aa-8aa1-916121f6d277.jpg?v=1774356205&width=1920',
+    image: '/images/post-hospital.jpg',
     description:
       'Comprehensive transition care after hospital discharge including medication management, wound care, and follow-up.'
   }

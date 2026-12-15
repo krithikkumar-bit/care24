@@ -23,8 +23,7 @@
       qualification: 'B.Sc Nursing / GNM',
       icon: 'fa-user-nurse',
       color: '#0A6E72',
-      image:
-        'https://thumbs.dreamstime.com/b/doctor-physician-nurse-helping-senior-man-neck-exercise-rotating-patients-head-home-concept-elderly-people-health-206387692.jpg',
+      image: '/images/nursing-care.jpg',
       description:
         'Professional nurses for medical care, wound dressing, injections, IV therapy, and continuous health monitoring at home.'
     },
@@ -36,7 +35,7 @@
       qualification: 'Caregiver Certification',
       icon: 'fa-hands-holding-heart',
       color: '#E8734A',
-      image: 'https://www.portea.com/static/3b1e73010878fbf1890d579b9b3eff55/b728a/banner-img-eldercare.jpg',
+      image: '/images/elderly-attendant.jpg',
       description:
         'Trained attendants for daily living assistance, companionship, mobility support, feeding, and personal hygiene care.'
     },
@@ -48,7 +47,7 @@
       qualification: 'BPT / MPT',
       icon: 'fa-person-walking',
       color: '#D4A017',
-      image: 'https://sukino.com/wp-content/uploads/2026/02/Physiotherapy-Rehabilitation-1024x683.jpg',
+      image: '/images/physiotherapy.jpg',
       description:
         'Licensed physiotherapists for rehabilitation, pain management, mobility exercises, and post-surgery recovery programs.'
     },
@@ -60,8 +59,7 @@
       qualification: 'B.Sc Nursing + 2yr Exp',
       icon: 'fa-hospital',
       color: '#059669',
-      image:
-        'https://healthcarentsickcare.com/cdn/shop/articles/Transition_Care_and_Follow-Up_Care_8c5cff9b-61e0-40aa-8aa1-916121f6d277.jpg?v=1774356205&width=1920',
+      image: '/images/post-hospital.jpg',
       description:
         'Comprehensive transition care after hospital discharge including medication management, wound care, and follow-up.'
     }
@@ -615,7 +613,7 @@
     h +=
       '<div class="lg:col-span-5 hidden lg:block"><div class="relative"><div class="glass-c p-6">' +
       '<div class="relative rounded-2xl overflow-hidden mb-5">' +
-      '<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7D5n7WUW4EIv5G-CTQa7AYS3nfq4D197axA&s" class="w-full h-[310px] object-cover" alt="Elderly home nursing care">' +
+      '<img src="/images/hero-care.jpg" class="w-full h-[310px] object-cover" alt="Elderly home nursing care">' +
       '<div class="absolute top-3 right-3 bg-white/95 text-chr text-xs font-black px-3 py-1.5 rounded-full shadow flex items-center gap-1.5"><i class="fa-solid fa-star text-acc"></i> 4.9 Care Quality</div></div>' +
       '<div class="grid grid-cols-3 gap-3">' +
       '<div class="glass rounded-2xl p-3.5 text-center"><p class="text-2xl font-black text-acc">350+</p><p class="text-white/80 text-[11px] font-bold">Nurses</p></div>' +
