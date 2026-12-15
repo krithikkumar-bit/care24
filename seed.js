@@ -26,7 +26,7 @@ const DEFAULT_SERVICES = [
     price: 500,
     duration: '4-24 hrs',
     qualification: 'Caregiver Certification',
-    icon: 'fa-hands-holding-heart',
+    icon: 'fa-hand-holding-heart',
     color: '#E8734A',
     image: '/images/elderly-attendant.jpg',
     description:

@@ -33,7 +33,7 @@
       price: 500,
       duration: '4-24 hrs',
       qualification: 'Caregiver Certification',
-      icon: 'fa-hands-holding-heart',
+      icon: 'fa-hand-holding-heart',
       color: '#E8734A',
       image: '/images/elderly-attendant.jpg',
       description:
@@ -618,9 +618,9 @@
       '<div class="grid grid-cols-3 gap-3">' +
       '<div class="glass rounded-2xl p-3.5 text-center"><p class="text-2xl font-black text-acc">350+</p><p class="text-white/80 text-[11px] font-bold">Nurses</p></div>' +
       '<div class="glass rounded-2xl p-3.5 text-center"><p class="text-2xl font-black text-sec-light">200+</p><p class="text-white/80 text-[11px] font-bold">Attendants</p></div>' +
-      '<div class="glass rounded-2xl p-3.5 text-center"><p class="text-2xl font-black text-emerald-300">120+</p><p class="text-white/80 text-[11px] font-bold">Physios</p></div></div></div>' +
-      '<div class="absolute -bottom-5 -left-6 bg-white rounded-2xl p-4 shadow-2xl flex items-center gap-3.5 border border-gray-100 af3">' +
-      '<div class="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center"><i class="fa-solid fa-shield-halved text-emerald-600 text-xl"></i></div>' +
+      '<div class="glass rounded-2xl p-3.5 text-center"><p class="text-2xl font-black text-emerald-300">120+</p><p class="text-white/80 text-[11px] font-bold">Physios</p></div></div>' +
+      '<div class="mt-4 bg-white rounded-2xl p-3.5 shadow-lg flex items-center gap-3.5">' +
+      '<div class="w-11 h-11 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-shield-halved text-emerald-600 text-lg"></i></div>' +
       '<div><p class="font-black text-chr text-sm">Verified &amp; Credentialed</p><p class="text-gray-500 text-xs">Strict admin approval workflow</p></div></div></div></div></div></section>';
 
     /* Trust Bar */
