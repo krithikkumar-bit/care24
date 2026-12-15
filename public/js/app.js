@@ -185,11 +185,26 @@
       headers['Content-Type'] = 'application/json';
     }
 
-    const res = await fetch(API_BASE + path, {
-      method: options.method || 'GET',
-      headers,
-      body: options.body ? JSON.stringify(options.body) : undefined
-    });
+    const timeoutMs = options.timeoutMs || 12000;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+    let res;
+    try {
+      res = await fetch(API_BASE + path, {
+        method: options.method || 'GET',
+        headers,
+        body: options.body ? JSON.stringify(options.body) : undefined,
+        signal: controller ? controller.signal : undefined
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        throw new Error('Server request timed out. Please try again.');
+      }
+      throw err;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
 
     let data = null;
     try {
@@ -352,11 +367,18 @@
   /* ===== DATA LOADERS ===== */
   async function loadPublicCatalog() {
     try {
-      const [svcs, cgs] = await Promise.all([apiFetch('/services'), apiFetch('/caregivers')]);
+      const [svcs, cgs] = await Promise.all([
+        apiFetch('/services', { timeoutMs: 6000 }),
+        apiFetch('/caregivers', { timeoutMs: 6000 })
+      ]);
       S.services = Array.isArray(svcs) ? svcs : [];
       S.caregivers = Array.isArray(cgs) ? cgs : [];
+      const modalOpen = Boolean($('#modal-root') && $('#modal-root').firstChild);
+      if (!modalOpen && (S.view === 'landing' || S.view === 'directory') && (S.services.length > 0 || S.caregivers.length > 0)) {
+        render();
+      }
     } catch (_err) {
-      /* retain existing arrays if offline */
+      /* keep showcase defaults if API is unavailable or waking */
     }
   }
 
@@ -436,6 +458,12 @@
   }
 
   function initSA() {
+    const els = document.querySelectorAll('.anim-up');
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach((el) => el.classList.add('vis'));
+      return;
+    }
+    const vh = window.innerHeight || 800;
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -445,9 +473,16 @@
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     );
-    document.querySelectorAll('.anim-up').forEach((el) => obs.observe(el));
+    els.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.95) {
+        el.classList.add('vis');
+      } else {
+        obs.observe(el);
+      }
+    });
   }
 
   function destroyCharts() {
@@ -2457,10 +2492,30 @@
   });
 
   /* ===== BOOTSTRAP ===== */
-  window.addEventListener('load', async () => {
-    await Promise.all([loadPublicCatalog(), restoreSession()]);
+  function hidePreloader() {
     const preloader = document.getElementById('preloader');
     if (preloader) preloader.classList.add('hidden');
-    render();
-  });
+  }
+
+  function bootstrap() {
+    try {
+      updateSOSVisibility();
+      render();
+    } finally {
+      setTimeout(hidePreloader, 250);
+    }
+
+    loadPublicCatalog();
+    if (getToken()) {
+      restoreSession().then(() => {
+        if (S.user) render();
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  } else {
+    bootstrap();
+  }
 })();
