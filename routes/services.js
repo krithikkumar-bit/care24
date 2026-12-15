@@ -1,14 +1,14 @@
 const express = require('express');
-const router = express.Router();
 const Service = require('../models/Service');
 
-router.get('/', async (req, res) => {
+const router = express.Router();
+
+router.get('/', async (_req, res) => {
   try {
-    const services = await Service.find({});
-    console.log("SERVICES:", services); // debug log
-    res.json(services);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+    const services = await Service.find({}).select('-__v').sort({ price: 1 });
+    return res.json(services);
+  } catch (_err) {
+    return res.status(500).json({ success: false, message: 'Server error' });
   }
 });
 

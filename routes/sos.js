@@ -1,170 +1,148 @@
-const express = require("express");
+const express = require('express');
+const EmergencyContact = require('../models/EmergencyContact');
+const Patient = require('../models/Patient');
+const SosLog = require('../models/SosLog');
+const auth = require('../middleware/auth');
+const { isNonEmptyString, normalizePhone, isValidObjectId } = require('../utils/validate');
+
 const router = express.Router();
 
-const EmergencyContact = require("../models/EmergencyContact");
-const SosLog = require("../models/SosLog");
+const MAX_CONTACTS_PER_USER = 10;
 
+router.use(auth(['user']));
 
-/*
-========================================
-GET CONTACTS FOR LOGGED-IN USER
-========================================
-*/
-
-router.get("/contacts/:userId", async (req, res) => {
+async function getContacts(req, res) {
   try {
-
-    const { userId } = req.params;
-
-    if (!userId) {
-      return res.status(400).json({
-        success: false,
-        message: "User ID required"
-      });
+    if (req.params.userId && req.params.userId !== String(req.user._id)) {
+      return res.status(403).json({ success: false, message: 'Access denied' });
     }
 
-    const contacts = await EmergencyContact.find({ userId });
+    const contacts = await EmergencyContact.find({ userId: String(req.user._id) })
+      .select('-__v')
+      .sort({ createdAt: -1 });
 
-    res.json(contacts);
-
-  } catch (err) {
-
-    console.error("Load contacts error:", err);
-
-    res.status(500).json({
-      success: false,
-      error: err.message
-    });
-
+    return res.json(contacts);
+  } catch (_err) {
+    return res.status(500).json({ success: false, message: 'Server error loading emergency contacts' });
   }
-});
+}
 
+router.get('/contacts', getContacts);
+router.get('/contacts/:userId', getContacts);
 
-/*
-========================================
-ADD NEW EMERGENCY CONTACT
-========================================
-*/
-
-router.post("/add-contact", async (req, res) => {
+router.post('/add-contact', async (req, res) => {
   try {
-
-    const { userId, name, relation, phone } = req.body;
-
-    if (!userId || !name || !relation || !phone) {
-      return res.status(400).json({
-        success: false,
-        message: "Missing required fields"
-      });
+    if (req.body.userId && String(req.body.userId) !== String(req.user._id)) {
+      return res.status(403).json({ success: false, message: 'Access denied' });
     }
 
-    const newContact = new EmergencyContact({
+    const name = isNonEmptyString(req.body.name, 1, 100);
+    const relation = isNonEmptyString(req.body.relation, 1, 60);
+    const phone = normalizePhone(req.body.phone);
+
+    if (!name || !relation || !phone) {
+      return res.status(400).json({ success: false, message: 'Valid contact name, relation, and phone are required' });
+    }
+
+    const userId = String(req.user._id);
+    const count = await EmergencyContact.countDocuments({ userId });
+    if (count >= MAX_CONTACTS_PER_USER) {
+      return res.status(400).json({ success: false, message: `Maximum of ${MAX_CONTACTS_PER_USER} emergency contacts allowed` });
+    }
+
+    const newContact = await EmergencyContact.create({
       userId,
       name,
       relation,
       phone
     });
 
-    await newContact.save();
-
-    res.json({
+    return res.status(201).json({
       success: true,
-      message: "Contact added successfully",
+      message: 'Contact added successfully',
       contact: newContact
     });
-
-  } catch (err) {
-
-    console.error("Add contact error:", err);
-
-    res.status(500).json({
-      success: false,
-      error: err.message
-    });
-
+  } catch (_err) {
+    return res.status(500).json({ success: false, message: 'Server error adding emergency contact' });
   }
 });
 
-
-/*
-========================================
-DELETE CONTACT (OPTIONAL BUT USEFUL)
-========================================
-*/
-
-router.delete("/delete-contact/:id", async (req, res) => {
+router.delete('/delete-contact/:id', async (req, res) => {
   try {
-
-    await EmergencyContact.findByIdAndDelete(req.params.id);
-
-    res.json({
-      success: true,
-      message: "Contact deleted"
-    });
-
-  } catch (err) {
-
-    res.status(500).json({
-      success: false,
-      error: err.message
-    });
-
-  }
-});
-
-
-/*
-========================================
-TRIGGER SOS ALERT
-========================================
-*/
-
-router.post("/trigger", async (req, res) => {
-  try {
-
-    const { userId, latitude, longitude } = req.body;
-
-    if (!userId || !latitude || !longitude) {
-      return res.status(400).json({
-        success: false,
-        message: "Missing location data"
-      });
+    if (!isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid contact ID' });
     }
 
-    const contacts = await EmergencyContact.find({ userId });
+    const deleted = await EmergencyContact.findOneAndDelete({
+      _id: req.params.id,
+      userId: String(req.user._id)
+    });
 
-    const contactsNotified = contacts.map(contact => ({
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Emergency contact not found' });
+    }
+
+    return res.json({ success: true, message: 'Contact deleted' });
+  } catch (_err) {
+    return res.status(500).json({ success: false, message: 'Server error deleting emergency contact' });
+  }
+});
+
+router.post('/trigger', async (req, res) => {
+  try {
+    if (req.body.userId && String(req.body.userId) !== String(req.user._id)) {
+      return res.status(403).json({ success: false, message: 'Access denied' });
+    }
+
+    const { latitude, longitude, patientId } = req.body;
+    if (
+      typeof latitude !== 'number' ||
+      typeof longitude !== 'number' ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      return res.status(400).json({ success: false, message: 'Valid numeric latitude and longitude are required' });
+    }
+
+    let verifiedPatientId;
+    if (patientId !== undefined && patientId !== null && patientId !== '') {
+      if (!isValidObjectId(patientId)) {
+        return res.status(400).json({ success: false, message: 'Invalid patient ID' });
+      }
+      const patient = await Patient.findOne({ _id: patientId, userId: String(req.user._id) }).select('_id');
+      if (!patient) {
+        return res.status(403).json({ success: false, message: 'Access denied for patient profile' });
+      }
+      verifiedPatientId = patient._id;
+    }
+
+    const contacts = await EmergencyContact.find({ userId: String(req.user._id) });
+    const contactsNotified = contacts.map((contact) => ({
       name: contact.name,
       phone: contact.phone,
-      status: "notified"
+      status: 'notified'
     }));
 
-    const sosEntry = new SosLog({
-      userId,
+    await SosLog.create({
+      userId: req.user._id,
+      patientId: verifiedPatientId,
       latitude,
       longitude,
       contactsNotified
     });
 
-    await sosEntry.save();
-
-    res.json({
+    return res.json({
       success: true,
-      message: "SOS alert triggered successfully",
+      message: 'SOS alert triggered successfully',
       contactsNotified
     });
-
-  } catch (err) {
-
-    console.error("SOS trigger error:", err);
-
-    res.status(500).json({
-      success: false,
-      error: err.message
-    });
-
+  } catch (_err) {
+    return res.status(500).json({ success: false, message: 'Server error triggering SOS' });
   }
 });
-
 
 module.exports = router;
