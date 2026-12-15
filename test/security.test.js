@@ -725,9 +725,22 @@ test('Auth rate limiter enforces 429 on excessive attempts', async () => {
 test('Frontend HTML/JS contains no inline scripts, inline handlers, or hardcoded secrets', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
   const appJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'app.js'), 'utf8');
+  const vercelCfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
 
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)/i);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
   assert.doesNotMatch(appJs, /\son(click|submit|change|error|load)\s*=/i);
   assert.doesNotMatch(appJs, /admin123|Krithik2006|care24-super-secret|LOGGED_USER/);
+
+  const globalHeaders = (vercelCfg.headers && vercelCfg.headers[0] && vercelCfg.headers[0].headers) || [];
+  const headerNames = new Set(globalHeaders.map((h) => h.key));
+  for (const required of [
+    'Content-Security-Policy',
+    'X-Frame-Options',
+    'X-Content-Type-Options',
+    'Referrer-Policy',
+    'Permissions-Policy'
+  ]) {
+    assert.ok(headerNames.has(required), `Missing ${required} in vercel.json`);
+  }
 });
